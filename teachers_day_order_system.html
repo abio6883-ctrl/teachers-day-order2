@@ -1,0 +1,484 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans KR', sans-serif; }
+:root {
+  --coral: #E8614A;
+  --coral-light: #FAEAE7;
+  --coral-dark: #C04A35;
+  --blue-room: #4A7FC1;
+  --blue-light: #EAF1FA;
+  --teal-room: #2E9E7A;
+  --teal-light: #E0F5EE;
+  --purple-room: #7B5EA7;
+  --purple-light: #F0EBF8;
+  --amber-room: #C07A2A;
+  --amber-light: #FAF0E0;
+  --green-room: #4A9A52;
+  --green-light: #EAF5EB;
+  --text: var(--color-text-primary);
+  --text-muted: var(--color-text-secondary);
+  --border: var(--color-border-tertiary);
+  --bg: var(--color-background-primary);
+  --bg2: var(--color-background-secondary);
+}
+.header { background: var(--coral); padding: 20px 16px 16px; text-align: center; border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; }
+.header h1 { color: #fff; font-size: 20px; font-weight: 500; letter-spacing: -0.3px; }
+.header p { color: rgba(255,255,255,0.85); font-size: 13px; margin-top: 3px; }
+.badge { display: inline-block; background: rgba(255,255,255,0.2); color: #fff; font-size: 12px; padding: 3px 10px; border-radius: 20px; margin-top: 6px; }
+.stats-bar { display: flex; gap: 0; border-bottom: 0.5px solid var(--border); background: var(--bg); }
+.stat { flex: 1; padding: 10px 8px; text-align: center; font-size: 12px; color: var(--text-muted); border-right: 0.5px solid var(--border); }
+.stat:last-child { border-right: none; }
+.stat strong { display: block; font-size: 14px; font-weight: 500; color: var(--text); }
+.stat strong.coral { color: var(--coral); }
+.stat strong.blue { color: var(--blue-room); }
+.tabs { display: flex; border-bottom: 0.5px solid var(--border); background: var(--bg); gap: 0; }
+.tab { padding: 10px 16px; font-size: 13px; cursor: pointer; color: var(--text-muted); border-bottom: 2px solid transparent; flex: 1; text-align: center; }
+.tab.active { color: var(--coral); border-bottom-color: var(--coral); font-weight: 500; }
+.content { padding: 12px; background: var(--bg2); min-height: 400px; }
+.search-box { position: relative; margin-bottom: 12px; }
+.search-box input { width: 100%; padding: 9px 12px 9px 36px; border: 0.5px solid var(--border); border-radius: var(--border-radius-md); font-size: 13px; background: var(--bg); color: var(--text); }
+.search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
+.room-group { margin-bottom: 12px; }
+.room-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: var(--border-radius-md); margin-bottom: 8px; }
+.room-header .room-title { font-size: 13px; font-weight: 500; color: #fff; display: flex; align-items: center; gap: 6px; }
+.room-header .room-total { font-size: 12px; background: rgba(255,255,255,0.25); color: #fff; padding: 2px 8px; border-radius: 12px; }
+.teacher-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--border-radius-md); padding: 10px 12px; margin-bottom: 6px; }
+.teacher-row { display: flex; align-items: center; gap: 8px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.teacher-name { font-size: 14px; font-weight: 500; color: var(--text); flex: 1; }
+.order-btn { padding: 5px 10px; border: 0.5px solid var(--border); border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer; background: var(--bg2); color: var(--text-muted); }
+.order-btn.ordered { background: var(--coral-light); border-color: var(--coral); color: var(--coral); }
+.order-summary { font-size: 11px; color: var(--text-muted); margin-top: 6px; padding-top: 6px; border-top: 0.5px solid var(--border); display: none; }
+.order-summary.visible { display: flex; justify-content: space-between; align-items: center; }
+.modal-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; display: none; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg); border-radius: var(--border-radius-lg); width: 100%; max-width: 480px; max-height: 80vh; overflow-y: auto; }
+.modal-header { padding: 14px 16px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg); }
+.modal-header h3 { font-size: 15px; font-weight: 500; }
+.close-btn { font-size: 20px; cursor: pointer; color: var(--text-muted); background: none; border: none; padding: 0 4px; }
+.menu-section { padding: 12px 16px; border-bottom: 0.5px solid var(--border); }
+.menu-section-title { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.menu-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+.menu-info { flex: 1; }
+.menu-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.menu-price { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.qty-ctrl { display: flex; align-items: center; gap: 8px; }
+.qty-btn { width: 26px; height: 26px; border-radius: 50%; border: 0.5px solid var(--border); background: var(--bg2); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--text); }
+.qty-btn:hover { background: var(--coral-light); border-color: var(--coral); }
+.qty-num { font-size: 14px; font-weight: 500; min-width: 20px; text-align: center; color: var(--text); }
+.modal-footer { padding: 12px 16px; position: sticky; bottom: 0; background: var(--bg); border-top: 0.5px solid var(--border); }
+.confirm-btn { width: 100%; padding: 11px; background: var(--coral); color: #fff; border: none; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; cursor: pointer; }
+.confirm-btn:hover { background: var(--coral-dark); }
+.order-total-preview { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; text-align: center; }
+.summary-content { padding: 12px; }
+.summary-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+.sum-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--border-radius-md); padding: 12px; text-align: center; }
+.sum-card .val { font-size: 22px; font-weight: 500; color: var(--coral); }
+.sum-card .lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.sum-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--border-radius-md); overflow: hidden; }
+.sum-table th { background: var(--coral); color: #fff; padding: 7px 8px; text-align: left; font-weight: 500; }
+.sum-table td { padding: 7px 8px; border-bottom: 0.5px solid var(--border); color: var(--text); }
+.sum-table tr:last-child td { border-bottom: none; }
+.sum-table .status-done { color: var(--teal-room); font-weight: 500; }
+.sum-table .status-pending { color: var(--text-muted); }
+.room-group-summary { margin-bottom: 14px; }
+.rgs-title { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; padding: 4px 8px; background: var(--bg2); border-radius: var(--border-radius-md); }
+.reset-btn { padding: 8px 16px; border: 0.5px solid var(--coral); border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer; background: transparent; color: var(--coral); }
+.reset-btn:hover { background: var(--coral-light); }
+.action-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.hidden { display: none !important; }
+</style>
+
+<div style="position: relative; border-radius: var(--border-radius-lg); overflow: hidden; border: 0.5px solid var(--border);">
+
+<div class="header">
+  <div style="font-size: 22px; margin-bottom: 4px;">🌸</div>
+  <h1>스승의날 주문 시스템</h1>
+  <p>10593 베이글하우스 · 2026년 스승의날</p>
+  <span class="badge">1인당 예산 11,000원</span>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><strong class="coral" id="stat-confirmed">0</strong>주문확정</div>
+  <div class="stat"><strong id="stat-total">45명</strong>전체인원</div>
+  <div class="stat"><strong class="coral" id="stat-amount">0원</strong>총 금액</div>
+  <div class="stat"><strong class="blue" id="stat-remaining">495,000원</strong>예산 잔액</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('order')">주문 입력</div>
+  <div class="tab" onclick="switchTab('summary')">주문 요약</div>
+</div>
+
+<div class="content" id="tab-order">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="선생님 이름 또는 교무실 검색..." oninput="filterTeachers(this.value)" id="search-input">
+  </div>
+  <div id="rooms-container"></div>
+</div>
+
+<div class="content hidden" id="tab-summary">
+  <div class="summary-content">
+    <div class="action-bar">
+      <button class="reset-btn" onclick="resetAll()">전체 초기화</button>
+      <button class="reset-btn" style="border-color: var(--blue-room); color: var(--blue-room);" onclick="copyText()">텍스트 복사</button>
+    </div>
+    <div class="summary-stats">
+      <div class="sum-card"><div class="val" id="s-confirmed">0</div><div class="lbl">확정 완료</div></div>
+      <div class="sum-card"><div class="val" style="color: var(--text-muted)" id="s-pending">45</div><div class="lbl">미확정</div></div>
+      <div class="sum-card"><div class="val" id="s-total-amt">0원</div><div class="lbl">총 주문 금액</div></div>
+      <div class="sum-card"><div class="val" style="color: var(--blue-room)" id="s-budget">495,000원</div><div class="lbl">예산 잔액</div></div>
+    </div>
+    <div id="summary-table-container"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">주문 입력</h3>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-footer">
+      <div class="order-total-preview" id="modal-total">합계: 0원</div>
+      <button class="confirm-btn" onclick="confirmOrder()">주문 확정</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const BUDGET_PER_PERSON = 11000;
+const TOTAL_BUDGET = 495000;
+
+const rooms = [
+  { id: 'main', name: '본교무실', icon: '★', color: '#E8614A', bgColor: '#FAEAE7', textColor: '#C04A35',
+    teachers: ['조순이','이경식','김애소라','김정현','이재광','차명회','최소라','백선희'] },
+  { id: 'r4', name: '4층교무실(3학년부)', icon: '4', color: '#4A7FC1', bgColor: '#EAF1FA', textColor: '#2A5A9A',
+    teachers: ['강수정','김명남','이안준','최이지','정순애'] },
+  { id: 'r3', name: '3층교무실(2학년부)', icon: '3', color: '#2E9E7A', bgColor: '#E0F5EE', textColor: '#1A6B52',
+    teachers: ['김민옥','박기연','이예랑','이인숙','김정환'] },
+  { id: 'r2', name: '2층교무실(1학년부)', icon: '2', color: '#7B5EA7', bgColor: '#F0EBF8', textColor: '#523D7A',
+    teachers: ['김병옥','김태우','김현정','박초빈'] },
+  { id: 'r1', name: '1층교무실', icon: '1', color: '#C07A2A', bgColor: '#FAF0E0', textColor: '#7A4E1A',
+    teachers: ['박효진','김가영','김운상','박애정','곽윤희','김영한','박명양','조용구','정근호'] },
+  { id: 'special', name: '특수교사(보건샘)', icon: '♡', color: '#C04A7A', bgColor: '#FAE8F0', textColor: '#8A2A52',
+    teachers: ['강고은','권별희','김수진','김태오','김현','배경식','심규현','최미수','김주'] },
+  { id: 'cafeteria', name: '급식실', icon: '🍽', color: '#4A9A52', bgColor: '#EAF5EB', textColor: '#2A6A32',
+    teachers: ['이은정','장은희','김경숙','박혜미','오경희'] },
+];
+
+const menuCategories = [
+  { name: '시그니처 베이글', items: [
+    { name: '프렌치토스트베이글', price: 5300 },
+    { name: '에쏘번베이글 (시그니처)', price: 4800 },
+    { name: '명란마요베이글 (시그니처)', price: 5200 },
+  ]},
+  { name: '베이글', items: [
+    { name: '황치즈 베이글', price: 5300 },
+    { name: '소금버터베이글', price: 4700 },
+    { name: '누텔라 초콜렛 베이글', price: 5300 },
+    { name: '고구마 크림치즈 필링 베이글', price: 4700 },
+    { name: '올리브바질 베이글', price: 4700 },
+    { name: '에브리띵 베이글', price: 4500 },
+    { name: '무화과 베이글', price: 4500 },
+    { name: '블루베리 베이글', price: 4500 },
+    { name: '치즈믹스 베이글', price: 4500 },
+    { name: '갈릭버터 베이글', price: 5200 },
+    { name: '말차크림샌드', price: 5200 },
+    { name: '플레인 베이글', price: 3500 },
+  ]},
+  { name: '샌드위치', items: [
+    { name: '잠봉뵈르 샌드위치 베이글', price: 8900 },
+    { name: '콘베이컨 포테이토 샌드위치 베이글', price: 7500 },
+    { name: '훈제 연어 샌드위치', price: 11500 },
+  ]},
+  { name: '음료', items: [
+    { name: '에스프레소', price: 4500 },
+    { name: '아메리카노', price: 5000 },
+    { name: '카페라떼', price: 5800 },
+    { name: '카푸치노', price: 5500 },
+    { name: '초콜렛 라떼', price: 5500 },
+    { name: '말차라떼', price: 6000 },
+    { name: '딸기라떼', price: 6500 },
+    { name: '자두 에이드', price: 6000 },
+    { name: '복숭아 아이스티', price: 5000 },
+    { name: '아몬드클라우드', price: 6500 },
+    { name: '빠마쉐이크', price: 7000 },
+    { name: '생강 라떼', price: 6000 },
+    { name: '모로칸 민트', price: 6000 },
+    { name: '핑크 자몽 블러썸', price: 6000 },
+  ]},
+  { name: '케이크/기타', items: [
+    { name: '당근소프트케이크', price: 7800 },
+    { name: '양송이 스프', price: 5000 },
+  ]},
+];
+
+let orders = {};
+let currentTeacher = null;
+let currentOrder = {};
+
+function getInitial(name) { return name.charAt(0); }
+
+function getAvatarStyle(roomColor, roomBg, roomText) {
+  return `background: ${roomBg}; color: ${roomText}; font-size: 12px; font-weight: 500;`;
+}
+
+function formatMoney(n) {
+  if (n === 0) return '0원';
+  return n.toLocaleString() + '원';
+}
+
+function renderRooms(filter = '') {
+  const container = document.getElementById('rooms-container');
+  container.innerHTML = '';
+  rooms.forEach(room => {
+    const filtered = room.teachers.filter(t =>
+      t.includes(filter) || room.name.includes(filter)
+    );
+    if (filter && filtered.length === 0) return;
+    const showTeachers = filter ? filtered : room.teachers;
+    
+    const roomTotal = showTeachers.reduce((sum, t) => {
+      const o = orders[t];
+      return sum + (o ? o.total : 0);
+    }, 0);
+    
+    const div = document.createElement('div');
+    div.className = 'room-group';
+    div.innerHTML = `
+      <div class="room-header" style="background: ${room.color};">
+        <div class="room-title">${room.icon} ${room.name} (${showTeachers.length}명)</div>
+        <div class="room-total">합계 ${formatMoney(roomTotal)}</div>
+      </div>
+      <div class="teachers-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px;">
+        ${showTeachers.map(t => {
+          const o = orders[t];
+          const hasOrder = o && o.total > 0;
+          const orderText = hasOrder ? `${o.drink || ''} ${o.food || ''}`.trim() : '';
+          return `
+          <div class="teacher-card">
+            <div class="teacher-row">
+              <div class="avatar" style="${getAvatarStyle(room.color, room.bgColor, room.textColor)}">${getInitial(t)}</div>
+              <span class="teacher-name">${t}</span>
+              <button class="order-btn ${hasOrder ? 'ordered' : ''}" onclick="openModal('${t}', '${room.name}', '${room.color}')">
+                ${hasOrder ? '수정' : '주문'}
+              </button>
+            </div>
+            <div class="order-summary ${hasOrder ? 'visible' : ''}">
+              <span>${orderText.substring(0, 30)}${orderText.length > 30 ? '...' : ''}</span>
+              <span style="font-weight: 500; color: var(--text);">${hasOrder ? formatMoney(o.total) : ''}</span>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function openModal(teacher, roomName, color) {
+  currentTeacher = teacher;
+  const existing = orders[teacher] || {};
+  currentOrder = JSON.parse(JSON.stringify(existing.items || {}));
+  
+  document.getElementById('modal-title').textContent = `${teacher} 선생님 주문`;
+  
+  let html = '';
+  menuCategories.forEach(cat => {
+    html += `<div class="menu-section"><div class="menu-section-title">${cat.name}</div>`;
+    cat.items.forEach(item => {
+      const qty = currentOrder[item.name] || 0;
+      html += `
+        <div class="menu-item" id="item-${encodeItem(item.name)}">
+          <div class="menu-info">
+            <div class="menu-name">${item.name}</div>
+            <div class="menu-price">${formatMoney(item.price)}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty('${item.name}', ${item.price}, -1)">−</button>
+            <span class="qty-num" id="qty-${encodeItem(item.name)}">${qty}</span>
+            <button class="qty-btn" onclick="changeQty('${item.name}', ${item.price}, 1)">+</button>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  });
+  
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').className = 'modal-overlay open';
+  updateModalTotal();
+}
+
+function encodeItem(name) {
+  return name.replace(/[^a-zA-Z0-9가-힣]/g, '_');
+}
+
+function changeQty(itemName, price, delta) {
+  const current = currentOrder[itemName] || 0;
+  const next = Math.max(0, current + delta);
+  if (next === 0) delete currentOrder[itemName];
+  else currentOrder[itemName] = next;
+  
+  const el = document.getElementById('qty-' + encodeItem(itemName));
+  if (el) el.textContent = next;
+  updateModalTotal();
+}
+
+function updateModalTotal() {
+  let total = 0;
+  menuCategories.forEach(cat => {
+    cat.items.forEach(item => {
+      total += (currentOrder[item.name] || 0) * item.price;
+    });
+  });
+  const color = total > BUDGET_PER_PERSON ? '#C04A35' : '#2E9E7A';
+  document.getElementById('modal-total').innerHTML =
+    `합계: <strong style="color: ${color};">${formatMoney(total)}</strong>` +
+    (total > BUDGET_PER_PERSON ? ' <span style="color:#C04A35;font-size:11px;">(예산 초과)</span>' : '');
+  return total;
+}
+
+function confirmOrder() {
+  const total = updateModalTotal();
+  const drinkItems = menuCategories.find(c => c.name === '음료').items.map(i => i.name);
+  
+  let drinkStr = [], foodStr = [];
+  menuCategories.forEach(cat => {
+    cat.items.forEach(item => {
+      const qty = currentOrder[item.name] || 0;
+      if (qty > 0) {
+        const str = qty > 1 ? `${item.name}×${qty}` : item.name;
+        if (drinkItems.includes(item.name)) drinkStr.push(str);
+        else foodStr.push(str);
+      }
+    });
+  });
+  
+  if (total === 0) {
+    delete orders[currentTeacher];
+  } else {
+    orders[currentTeacher] = {
+      total,
+      items: { ...currentOrder },
+      drink: drinkStr.join(', '),
+      food: foodStr.join(', '),
+    };
+  }
+  
+  closeModal();
+  renderRooms(document.getElementById('search-input').value);
+  updateStats();
+  if (document.getElementById('tab-summary').style.display !== 'none' &&
+      !document.getElementById('tab-summary').classList.contains('hidden')) {
+    renderSummary();
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal').className = 'modal-overlay';
+}
+
+function updateStats() {
+  const confirmed = Object.keys(orders).length;
+  const totalAmt = Object.values(orders).reduce((s, o) => s + o.total, 0);
+  const remaining = TOTAL_BUDGET - totalAmt;
+  
+  document.getElementById('stat-confirmed').textContent = confirmed;
+  document.getElementById('stat-amount').textContent = formatMoney(totalAmt);
+  document.getElementById('stat-remaining').textContent = formatMoney(remaining);
+  
+  document.getElementById('s-confirmed').textContent = confirmed;
+  document.getElementById('s-pending').textContent = 45 - confirmed;
+  document.getElementById('s-total-amt').textContent = formatMoney(totalAmt);
+  document.getElementById('s-budget').textContent = formatMoney(remaining);
+}
+
+function renderSummary() {
+  let html = '';
+  rooms.forEach(room => {
+    const roomOrders = room.teachers.map((t, i) => {
+      const o = orders[t];
+      return { num: i+1, t, o };
+    });
+    const roomTotal = roomOrders.reduce((s, r) => s + (r.o ? r.o.total : 0), 0);
+    
+    html += `<div class="room-group-summary">
+      <div class="rgs-title">${room.icon} ${room.name} — ${formatMoney(roomTotal)}</div>
+      <table class="sum-table">
+        <thead><tr><th style="width:30px">#</th><th>이름</th><th>음료</th><th>베이글/푸드</th><th>합계</th><th>상태</th></tr></thead>
+        <tbody>`;
+    roomOrders.forEach(({num, t, o}) => {
+      if (o && o.total > 0) {
+        html += `<tr>
+          <td>${num}</td><td><strong>${t}</strong></td>
+          <td style="font-size:11px">${o.drink || '-'}</td>
+          <td style="font-size:11px">${o.food || '-'}</td>
+          <td>${formatMoney(o.total)}</td>
+          <td class="status-done">확정</td>
+        </tr>`;
+      } else {
+        html += `<tr>
+          <td>${num}</td><td>${t}</td>
+          <td>-</td><td>-</td><td>-</td>
+          <td class="status-pending">미확정</td>
+        </tr>`;
+      }
+    });
+    html += `</tbody></table></div>`;
+  });
+  document.getElementById('summary-table-container').innerHTML = html;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-order').classList.add('hidden');
+  document.getElementById('tab-summary').classList.add('hidden');
+  
+  if (tab === 'order') {
+    document.querySelectorAll('.tab')[0].classList.add('active');
+    document.getElementById('tab-order').classList.remove('hidden');
+  } else {
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    document.getElementById('tab-summary').classList.remove('hidden');
+    renderSummary();
+  }
+}
+
+function filterTeachers(val) {
+  renderRooms(val);
+}
+
+function resetAll() {
+  if (confirm('모든 주문을 초기화하시겠습니까?')) {
+    orders = {};
+    renderRooms();
+    updateStats();
+  }
+}
+
+function copyText() {
+  let text = '2026 스승의날 주문 현황\n\n';
+  rooms.forEach(room => {
+    const roomOrders = room.teachers.filter(t => orders[t] && orders[t].total > 0);
+    if (roomOrders.length > 0) {
+      const roomTotal = roomOrders.reduce((s, t) => s + orders[t].total, 0);
+      text += `[${room.name}] 합계: ${formatMoney(roomTotal)}\n`;
+      roomOrders.forEach(t => {
+        const o = orders[t];
+        text += `  ${t}: ${[o.drink, o.food].filter(Boolean).join(' / ')} (${formatMoney(o.total)})\n`;
+      });
+      text += '\n';
+    }
+  });
+  navigator.clipboard.writeText(text).then(() => alert('클립보드에 복사되었습니다.'));
+}
+
+renderRooms();
+updateStats();
+</script>
